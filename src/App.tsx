@@ -6,26 +6,6 @@ import {
   Heart, Zap, MessageCircle
 } from 'lucide-react';
 
-/**
- * Krrish's Magical 3D Birthday World
- * -----------------------------------
- * Single-file React + Three.js (loaded dynamically from CDN if not present,
- * using standard UMD/module script with safe error handling) + Tailwind CSS.
- * Features:
- * - 15 x 15 x 10 ft luxury black/gold/royal-blue/purple 3D birthday room
- * - Reflective floor, glowing disco tiles, animated door, neon signs, disco ball
- * - Central circular table with velvet cloth, 3-tier chocolate cake, dumbbells, candles, slice
- * - 5 articulated 3D human characters (Krrish, Choco, Juju, Kalloo, Butkuu)
- * - Cinematic entry, personalized wishes + Web Speech API, cake ceremony, dance party
- * - Gym King surprise with golden dumbbells & trophy, 4 interactive gifts
- * - Procedural Web Audio API music & SFX engine
- * - Group Photo capture (preserveDrawingBuffer: true) & Emotional Grand Finale
- */
-
-// ---------------------------------------------------------------------------
-// CONSTANTS & DATA
-// ---------------------------------------------------------------------------
-
 const WISHES = {
   Choco: {
     name: 'Choco',
@@ -77,9 +57,6 @@ const FINALE_LINES = [
   'CHOCO • JUJU • KALLOO • BUTKUU'
 ];
 
-// ---------------------------------------------------------------------------
-// PROCEDURAL WEB AUDIO ENGINE
-// ---------------------------------------------------------------------------
 class BirthdayAudioEngine {
   constructor() {
     this.ctx = null;
@@ -215,8 +192,8 @@ class BirthdayAudioEngine {
           this.playTone(n * 0.5, 0.4, 'sine', 0.06);
         }
       } else if (name === 'Bollywood') {
-        if (s % 2 === 0) this.playTone(90, 0.12, 'sine', 0.22); // dhol kick
-        if (s % 4 === 2) this.playTone(220, 0.09, 'triangle', 0.14); // dholak tap
+        if (s % 2 === 0) this.playTone(90, 0.12, 'sine', 0.22);
+        if (s % 4 === 2) this.playTone(220, 0.09, 'triangle', 0.14);
         const f = bollyScale[(s * 3) % bollyScale.length];
         this.playTone(f, 0.2, 'sawtooth', 0.05);
       } else if (name === 'EDM / Hip-Hop') {
@@ -233,9 +210,6 @@ class BirthdayAudioEngine {
   }
 }
 
-// ---------------------------------------------------------------------------
-// HELPER: CREATE GLOWING CANVAS TEXTURE
-// ---------------------------------------------------------------------------
 function makeTextTexture(THREE, lines, opts = {}) {
   const {
     width = 1024,
@@ -283,7 +257,7 @@ function makeNameSprite(THREE, name, color = '#fbbf24') {
   canvas.width = 256;
   canvas.height = 64;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(10,10,20,0.72)';
+  ctx.fillStyle = 'rgba(10,10,20,0.78)';
   ctx.beginPath();
   ctx.roundRect(12, 8, 232, 48, 24);
   ctx.fill();
@@ -298,15 +272,16 @@ function makeNameSprite(THREE, name, color = '#fbbf24') {
   ctx.fillText(name, 128, 33);
 
   const tex = new THREE.CanvasTexture(canvas);
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    depthTest: true
+  });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(2.2, 0.55, 1);
+  sprite.scale.set(1.9, 0.48, 1);
   return sprite;
 }
 
-// ---------------------------------------------------------------------------
-// HELPER: CREATE ARTICULATED 3D HUMAN CHARACTER
-// ---------------------------------------------------------------------------
 function createCharacter(THREE, config) {
   const {
     name,
@@ -342,7 +317,6 @@ function createCharacter(THREE, config) {
   const scaleBody = isMale ? 1.0 : 0.94;
   const shoulderW = isMale ? 0.52 : 0.4;
 
-  // Pelvis / Hips
   const hips = new THREE.Mesh(
     new THREE.CylinderGeometry(isMale ? 0.24 : 0.22, isMale ? 0.22 : 0.28, 0.32, 16),
     isMale ? new THREE.MeshStandardMaterial({ color: outfitMain === 0x111118 ? 0x14141c : 0x18181f, roughness: 0.5 }) : mainMat
@@ -351,7 +325,6 @@ function createCharacter(THREE, config) {
   hips.castShadow = true;
   group.add(hips);
 
-  // Legs (left & right)
   const makeLeg = (side) => {
     const legPivot = new THREE.Group();
     legPivot.position.set(side * 0.16, 1.5 * scaleBody, 0);
@@ -382,7 +355,6 @@ function createCharacter(THREE, config) {
   const leftLeg = makeLeg(-1);
   const rightLeg = makeLeg(1);
 
-  // Dress skirt for female characters
   if (!isMale) {
     const skirt = new THREE.Mesh(
       new THREE.ConeGeometry(0.62, 1.15, 24, 1, false),
@@ -401,7 +373,6 @@ function createCharacter(THREE, config) {
     group.add(trim);
   }
 
-  // Torso group
   const torsoGroup = new THREE.Group();
   torsoGroup.position.y = 1.85 * scaleBody;
   group.add(torsoGroup);
@@ -414,7 +385,6 @@ function createCharacter(THREE, config) {
   chest.castShadow = true;
   torsoGroup.add(chest);
 
-  // Lapel / belt / accent stripe
   const belt = new THREE.Mesh(new THREE.TorusGeometry(isMale ? 0.245 : 0.21, 0.032, 8, 24), accentMat);
   belt.rotation.x = Math.PI / 2;
   belt.position.y = 0.05;
@@ -426,12 +396,10 @@ function createCharacter(THREE, config) {
     torsoGroup.add(tie);
   }
 
-  // Neck
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.22, 12), skinMat);
   neck.position.y = 0.98 * scaleBody;
   torsoGroup.add(neck);
 
-  // Head
   const headGroup = new THREE.Group();
   headGroup.position.y = 1.32 * scaleBody;
   torsoGroup.add(headGroup);
@@ -441,7 +409,6 @@ function createCharacter(THREE, config) {
   head.castShadow = true;
   headGroup.add(head);
 
-  // Eyes (with eyelids for blinking)
   const makeEye = (side) => {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), eyeWhiteMat);
     eye.position.set(side * 0.095, 0.04, 0.23);
@@ -454,7 +421,6 @@ function createCharacter(THREE, config) {
   const leftEye = makeEye(-1);
   const rightEye = makeEye(1);
 
-  // Smile mouth
   const mouth = new THREE.Mesh(
     new THREE.TorusGeometry(0.075, 0.015, 8, 16, Math.PI),
     new THREE.MeshBasicMaterial({ color: 0x7a2e2e })
@@ -463,7 +429,6 @@ function createCharacter(THREE, config) {
   mouth.position.set(0, -0.06, 0.245);
   headGroup.add(mouth);
 
-  // Hair
   const hairCap = new THREE.Mesh(
     new THREE.SphereGeometry(0.3, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
     hairMat
@@ -481,7 +446,6 @@ function createCharacter(THREE, config) {
     headGroup.add(quiff);
   }
 
-  // Birthday Crown for Krrish
   let crownMesh = null;
   if (hasCrown) {
     const crownGroup = new THREE.Group();
@@ -508,7 +472,6 @@ function createCharacter(THREE, config) {
     crownMesh = crownGroup;
   }
 
-  // Arms
   const makeArm = (side) => {
     const pivot = new THREE.Group();
     pivot.position.set(side * shoulderW, 0.8 * scaleBody, 0);
@@ -543,7 +506,6 @@ function createCharacter(THREE, config) {
   const leftArm = makeArm(-1);
   const rightArm = makeArm(1);
 
-  // Props
   if (prop === 'gift') {
     const gift = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
     gift.position.set(0, -0.5, 0.2);
@@ -572,7 +534,6 @@ function createCharacter(THREE, config) {
     rightArm.elbow.add(b);
   }
 
-  // Golden dumbbells for Krrish (hidden until Gym King Surprise)
   const dumbbells = [];
   if (hasCrown) {
     const makeDumbbell = () => {
@@ -597,7 +558,6 @@ function createCharacter(THREE, config) {
     dumbbells.push(dl, dr);
   }
 
-  // Golden Aura ring under Krrish
   let auraRing = null;
   if (hasAura) {
     auraRing = new THREE.Mesh(
@@ -609,12 +569,10 @@ function createCharacter(THREE, config) {
     group.add(auraRing);
   }
 
-  // Floating Name Label
   const label = makeNameSprite(THREE, name, labelColor);
   label.position.set(0, 3.85 * scaleBody, 0);
   group.add(label);
 
-  // Store animation references
   group.userData.rig = {
     torsoGroup, headGroup, leftArm, rightArm, leftLeg, rightLeg,
     leftEye, rightEye, crownMesh, auraRing, dumbbells,
@@ -626,17 +584,13 @@ function createCharacter(THREE, config) {
   return group;
 }
 
-// ---------------------------------------------------------------------------
-// MAIN COMPONENT
-// ---------------------------------------------------------------------------
 export default function App() {
   const mountRef = useRef(null);
   const audioRef = useRef(new BirthdayAudioEngine());
   const sceneRef = useRef({});
   const joyRef = useRef({ x: 0, y: 0, active: false });
 
-  // UI & Celebration State
-  const [stage, setStage] = useState('intro'); // intro | entry | party | cake | finale
+  const [stage, setStage] = useState('intro');
   const [introStep, setIntroStep] = useState(0);
   const [finaleStep, setFinaleStep] = useState(0);
   const [banner, setBanner] = useState('');
@@ -677,7 +631,6 @@ export default function App() {
     stateSyncRef.current.cakeCut = cakeCut;
   }, [stage, discoOn, danceIdx, formationIdx, cameraIdx, candlesLit, cakeCut]);
 
-  // Intro text reveal sequence
   useEffect(() => {
     if (stage !== 'intro') return;
     setIntroStep(0);
@@ -687,7 +640,6 @@ export default function App() {
     return () => timers.forEach(clearTimeout);
   }, [stage]);
 
-  // Finale text reveal sequence
   useEffect(() => {
     if (stage !== 'finale') return;
     setFinaleStep(0);
@@ -697,7 +649,6 @@ export default function App() {
     return () => timers.forEach(clearTimeout);
   }, [stage]);
 
-  // Dynamically load Three.js r128 safely
   useEffect(() => {
     if (window.THREE) {
       setThreeReady(true);
@@ -711,7 +662,6 @@ export default function App() {
     document.body.appendChild(script);
   }, []);
 
-  // Flash temporary banner
   const showBanner = useCallback((msg, ms = 3600) => {
     setBanner(msg);
     if (ms > 0) {
@@ -719,7 +669,6 @@ export default function App() {
     }
   }, []);
 
-  // Speak wish using Web Speech API (optional safe fallback)
   const speakWish = useCallback((text) => {
     try {
       if ('speechSynthesis' in window && !muted) {
@@ -732,9 +681,6 @@ export default function App() {
     } catch (_) {}
   }, [muted]);
 
-  // -------------------------------------------------------------------------
-  // THREE.JS SCENE SETUP
-  // -------------------------------------------------------------------------
   useEffect(() => {
     if (!threeReady || !mountRef.current) return;
     const THREE = window.THREE;
@@ -743,11 +689,11 @@ export default function App() {
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       preserveDrawingBuffer: true,
-      powerPreference: 'high-performance'
+      powerPreference: 'default'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = window.innerWidth > 768;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     container.innerHTML = '';
@@ -758,20 +704,19 @@ export default function App() {
     scene.fog = new THREE.FogExp2(0x070514, 0.025);
 
     const camera = new THREE.PerspectiveCamera(
-      60,
+      58,
       container.clientWidth / container.clientHeight,
-      0.1,
+      0.05,
       100
     );
-    camera.position.set(0, 5.2, 11.2);
+    camera.position.set(0, 4.2, 6.5);
 
-    // Lights
-    const ambient = new THREE.AmbientLight(0x8877aa, 0.45);
+    const ambient = new THREE.AmbientLight(0x8877aa, 0.5);
     scene.add(ambient);
 
-    const mainGoldLight = new THREE.PointLight(0xffd27d, 1.4, 30);
+    const mainGoldLight = new THREE.PointLight(0xffd27d, 1.45, 30);
     mainGoldLight.position.set(0, 8.8, 0);
-    mainGoldLight.castShadow = true;
+    mainGoldLight.castShadow = window.innerWidth > 768;
     scene.add(mainGoldLight);
 
     const spotCake = new THREE.SpotLight(0xffe4a0, 0, 22, Math.PI / 5, 0.45);
@@ -788,12 +733,8 @@ export default function App() {
       return l;
     });
 
-    // -----------------------------------------------------------------------
-    // 1. ROOM (15 x 15 x 10 ft)
-    // -----------------------------------------------------------------------
     const ROOM_W = 15, ROOM_D = 15, ROOM_H = 10;
 
-    // Polished Reflective Floor
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0x0d0b1a,
       roughness: 0.14,
@@ -804,7 +745,6 @@ export default function App() {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Subtle Disco Dance Floor Grid Tiles
     const tileGroup = new THREE.Group();
     const tiles = [];
     for (let x = -4; x <= 4; x += 2) {
@@ -819,7 +759,6 @@ export default function App() {
     }
     scene.add(tileGroup);
 
-    // Walls
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x120e28, roughness: 0.65, metalness: 0.25 });
     const makeWall = (w, h, x, y, z, ry = 0) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.3), wallMat);
@@ -829,12 +768,11 @@ export default function App() {
       scene.add(m);
       return m;
     };
-    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, -ROOM_D / 2); // back
-    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, ROOM_D / 2);  // front
-    makeWall(ROOM_D, ROOM_H, -ROOM_W / 2, ROOM_H / 2, 0, Math.PI / 2); // left
-    makeWall(ROOM_D, ROOM_H, ROOM_W / 2, ROOM_H / 2, 0, Math.PI / 2);  // right
+    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, -ROOM_D / 2);
+    makeWall(ROOM_W, ROOM_H, 0, ROOM_H / 2, ROOM_D / 2);
+    makeWall(ROOM_D, ROOM_H, -ROOM_W / 2, ROOM_H / 2, 0, Math.PI / 2);
+    makeWall(ROOM_D, ROOM_H, ROOM_W / 2, ROOM_H / 2, 0, Math.PI / 2);
 
-    // Ceiling
     const ceiling = new THREE.Mesh(
       new THREE.PlaneGeometry(ROOM_W, ROOM_D),
       new THREE.MeshStandardMaterial({ color: 0x090717, roughness: 0.8 })
@@ -843,7 +781,6 @@ export default function App() {
     ceiling.position.y = ROOM_H;
     scene.add(ceiling);
 
-    // Golden Curtains on back wall sides
     const curtainMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.6 });
     [-6.3, 6.3].forEach(x => {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, ROOM_H - 0.5, 16, 1, false, 0, Math.PI), curtainMat);
@@ -851,7 +788,6 @@ export default function App() {
       scene.add(c);
     });
 
-    // RGB LED Strips around ceiling & floor
     const ledMat = new THREE.MeshBasicMaterial({ color: 0x6366f1 });
     const makeLED = (w, x, y, z, ry = 0) => {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, 0.08), ledMat);
@@ -866,7 +802,6 @@ export default function App() {
       makeLED(ROOM_D - 0.4, ROOM_W / 2 - 0.22, y, 0, Math.PI / 2);
     });
 
-    // Neon Sign on Back Wall: HAPPY BIRTHDAY KRRISH / 31 DECEMBER
     const neonTex = makeTextTexture(THREE, ['HAPPY BIRTHDAY KRRISH', '31 DECEMBER'], {
       width: 1024, height: 320,
       bg: 'rgba(12,8,28,0.92)',
@@ -885,7 +820,6 @@ export default function App() {
     neonGlow.position.set(0, 6.2, -ROOM_D / 2 + 1.5);
     scene.add(neonGlow);
 
-    // Entrance Door (on front wall +Z, hinged)
     const doorPivot = new THREE.Group();
     doorPivot.position.set(-1.3, 0, ROOM_D / 2 - 0.25);
     const doorMesh = new THREE.Mesh(
@@ -899,7 +833,6 @@ export default function App() {
     doorPivot.add(doorMesh);
     scene.add(doorPivot);
 
-    // Rotating Disco Ball hanging from center ceiling
     const discoGroup = new THREE.Group();
     discoGroup.position.set(0, 8.6, 0);
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 8), new THREE.MeshBasicMaterial({ color: 0xd1d5db }));
@@ -912,7 +845,6 @@ export default function App() {
     discoGroup.add(ball);
     scene.add(discoGroup);
 
-    // Fairy Lights along walls
     const fairyLights = [];
     const fairyMatGold = new THREE.MeshBasicMaterial({ color: 0xfde68a });
     for (let i = -6; i <= 6; i += 1.2) {
@@ -922,7 +854,6 @@ export default function App() {
       fairyLights.push(f1);
     }
 
-    // Floating Helium Balloons (standard + heart + star)
     const balloons = [];
     const balloonColors = [0xfbbf24, 0x3b82f6, 0xa855f7, 0xec4899, 0x22d3ee, 0xf87171];
     const spawnBalloon = (x, y, z, col) => {
@@ -946,9 +877,6 @@ export default function App() {
       spawnBalloon(Math.cos(ang) * r, 4.2 + (i % 4) * 1.1, Math.sin(ang) * r, balloonColors[i % balloonColors.length]);
     }
 
-    // -----------------------------------------------------------------------
-    // 2. CENTRAL BIRTHDAY TABLE & 3-TIER CAKE
-    // -----------------------------------------------------------------------
     const tableGroup = new THREE.Group();
     tableGroup.position.set(0, 0, 0);
     scene.add(tableGroup);
@@ -968,7 +896,6 @@ export default function App() {
     tableTrim.position.y = 2.14;
     tableGroup.add(tableTrim);
 
-    // 3-Tier Chocolate Cake
     const cakeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.45 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.18, emissive: 0xd97706, emissiveIntensity: 0.2 });
 
@@ -987,7 +914,6 @@ export default function App() {
     tier3.castShadow = true;
     tableGroup.add(tier3);
 
-    // Golden trims
     [2.68, 3.18, 3.63].forEach((y, i) => {
       const r = [0.95, 0.68, 0.42][i];
       const tr = new THREE.Mesh(new THREE.TorusGeometry(r, 0.03, 8, 32), goldMat);
@@ -996,12 +922,10 @@ export default function App() {
       tableGroup.add(tr);
     });
 
-    // Miniature golden crown on top of cake
     const miniCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.2, 12), goldMat);
     miniCrown.position.y = 3.74;
     tableGroup.add(miniCrown);
 
-    // Separable Cake Slice
     const cakeSlice = new THREE.Mesh(
       new THREE.CylinderGeometry(0.95, 0.95, 0.55, 8, 1, false, 0, Math.PI / 6),
       new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.4 })
@@ -1009,7 +933,6 @@ export default function App() {
     cakeSlice.position.set(0, 2.42, 0);
     tableGroup.add(cakeSlice);
 
-    // Candles & Flames
     const candleFlames = [];
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
@@ -1030,13 +953,11 @@ export default function App() {
       candleFlames.push(flame);
     }
 
-    // Cake Knife
     const knife = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 1.15), goldMat);
     knife.position.set(1.45, 2.2, 0.3);
     knife.rotation.y = 0.4;
     tableGroup.add(knife);
 
-    // Cupcakes around cake
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       const cup = new THREE.Mesh(
@@ -1047,7 +968,6 @@ export default function App() {
       tableGroup.add(cup);
     }
 
-    // Golden Gym King Trophy (revealed during surprise & finale)
     const trophyGroup = new THREE.Group();
     trophyGroup.position.set(0, 2.2, -3.5);
     const tBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 1.1), new THREE.MeshStandardMaterial({ color: 0x111827 }));
@@ -1067,9 +987,6 @@ export default function App() {
     trophyGroup.visible = false;
     scene.add(trophyGroup);
 
-    // -----------------------------------------------------------------------
-    // 3. FOUR INTERACTIVE GIFT BOXES
-    // -----------------------------------------------------------------------
     const giftBoxes = {};
     const giftConfigs = [
       { key: 'Choco', x: -5.4, z: -4.2, color: 0x92400e },
@@ -1097,9 +1014,6 @@ export default function App() {
       giftBoxes[gc.key] = gg;
     });
 
-    // -----------------------------------------------------------------------
-    // 4. FIVE ARTICULATED 3D CHARACTERS
-    // -----------------------------------------------------------------------
     const characters = {};
     const charDefs = [
       { name: 'Krrish', isMale: true, outfitMain: 0x111118, outfitAccent: 0xfbbf24, shoeColor: 0xf8fafc, labelColor: '#fde047', hasCrown: true, hasAura: true, pos: [0, 0, 5.2] },
@@ -1117,9 +1031,6 @@ export default function App() {
       characters[cd.name] = c;
     });
 
-    // -----------------------------------------------------------------------
-    // 5. PARTICLE SYSTEMS (GOLDEN MAGIC + CONFETTI BURSTS)
-    // -----------------------------------------------------------------------
     const magicCount = 260;
     const magicGeo = new THREE.BufferGeometry();
     const magicPos = new Float32Array(magicCount * 3);
@@ -1159,9 +1070,6 @@ export default function App() {
       }
     };
 
-    // -----------------------------------------------------------------------
-    // 6. INPUT CONTROLS (WASD, Mouse Orbit, Zoom, Raycast Click)
-    // -----------------------------------------------------------------------
     const keys = {};
     const onKeyDown = (e) => { keys[e.code] = true; };
     const onKeyUp = (e) => { keys[e.code] = false; };
@@ -1169,7 +1077,8 @@ export default function App() {
     window.addEventListener('keyup', onKeyUp);
 
     let isDragging = false, lastX = 0, lastY = 0;
-    let camYaw = 0, camPitch = 0.28, camDist = 11.2;
+    let camYaw = 0, camPitch = 0.26, camDist = 6.5;
+    let pinchDist = null;
 
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
@@ -1182,19 +1091,33 @@ export default function App() {
     const onPointerMove = (e) => {
       if (!isDragging) return;
       camYaw -= (e.clientX - lastX) * 0.006;
-      camPitch = Math.max(0.08, Math.min(1.15, camPitch + (e.clientY - lastY) * 0.005));
+      camPitch = Math.max(0.08, Math.min(0.95, camPitch + (e.clientY - lastY) * 0.005));
       lastX = e.clientX;
       lastY = e.clientY;
     };
     const onPointerUp = () => { isDragging = false; };
     const onWheel = (e) => {
-      camDist = Math.max(4.5, Math.min(14.0, camDist + e.deltaY * 0.008));
+      camDist = Math.max(3.0, Math.min(6.8, camDist + e.deltaY * 0.006));
     };
+
+    const onTouchMove = (e) => {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (pinchDist !== null) {
+          camDist = Math.max(3.0, Math.min(6.8, camDist - (d - pinchDist) * 0.02));
+        }
+        pinchDist = d;
+      }
+    };
+    const onTouchEnd = () => { pinchDist = null; };
 
     const onClick = (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      mouse.y = -((e.clientY - rect.height) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
 
       const hits = raycaster.intersectObjects(scene.children, true);
@@ -1224,9 +1147,10 @@ export default function App() {
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
+    renderer.domElement.addEventListener('touchmove', onTouchMove, { passive: true });
+    renderer.domElement.addEventListener('touchend', onTouchEnd);
     renderer.domElement.addEventListener('click', onClick);
 
-    // Expose references for UI buttons
     sceneRef.current = {
       renderer, scene, camera, characters, giftBoxes, balloons, tableGroup,
       cakeSlice, candleFlames, trophyGroup, launchConfetti,
@@ -1248,9 +1172,6 @@ export default function App() {
       }
     };
 
-    // -----------------------------------------------------------------------
-    // 7. ANIMATION LOOP
-    // -----------------------------------------------------------------------
     const clock = new THREE.Clock();
     let rafId = 0;
 
@@ -1260,18 +1181,15 @@ export default function App() {
       const t = clock.elapsedTime;
       const st = stateSyncRef.current;
 
-      // Door & Room Lights
       doorPivot.rotation.y += ((st.doorOpen ? -Math.PI * 0.55 : 0) - doorPivot.rotation.y) * dt * 4;
       mainGoldLight.intensity += ((st.lightsOn || st.stage !== 'entry' ? 1.45 : 0.25) - mainGoldLight.intensity) * dt * 3;
       spotCake.intensity += ((st.stage === 'cake' ? 2.5 : 0) - spotCake.intensity) * dt * 3;
 
-      // Table slide for Dance Party
       const tableTargetX = st.stage === 'party' && st.discoOn ? -5.0 : 0;
       const tableTargetZ = st.stage === 'party' && st.discoOn ? -4.2 : 0;
       tableGroup.position.x += (tableTargetX - tableGroup.position.x) * dt * 2.5;
       tableGroup.position.z += (tableTargetZ - tableGroup.position.z) * dt * 2.5;
 
-      // Candles & Cake Slice
       candleFlames.forEach((f, idx) => {
         f.visible = st.candlesLit;
         if (st.candlesLit) {
@@ -1282,7 +1200,6 @@ export default function App() {
       cakeSlice.position.z += ((st.cakeCut ? 1.25 : 0) - cakeSlice.position.z) * dt * 4;
       cakeSlice.position.y += ((st.cakeCut ? 2.52 : 2.42) - cakeSlice.position.y) * dt * 4;
 
-      // Disco Ball, RGB Lights & Floor Tiles
       discoGroup.rotation.y += dt * (st.discoOn ? 1.8 : 0.35);
       discoLights.forEach((dl, i) => {
         dl.intensity = st.discoOn ? 1.4 + Math.sin(t * 6 + i * 1.5) * 0.6 : 0;
@@ -1304,27 +1221,23 @@ export default function App() {
         ledMat.color.setHex(0x6366f1);
       }
 
-      // Trophy visibility
       trophyGroup.visible = st.gymKing || st.stage === 'finale';
       if (trophyGroup.visible) {
         trophyGroup.rotation.y = Math.sin(t * 0.8) * 0.4;
       }
 
-      // Gift lid animation
       Object.values(giftBoxes).forEach(gb => {
         const targetLidY = gb.userData.opened ? 1.85 : 1.1;
         gb.userData.lid.position.y += (targetLidY - gb.userData.lid.position.y) * dt * 4;
         gb.userData.lid.rotation.x += ((gb.userData.opened ? -0.9 : 0) - gb.userData.lid.rotation.x) * dt * 4;
       });
 
-      // Balloons float
       balloons.forEach(b => {
         if (!b.visible) return;
         b.position.y = Math.min(8.8, b.userData.baseY + Math.sin(t * b.userData.speed + b.userData.phase) * 0.25);
         b.rotation.y = Math.sin(t * 0.5 + b.userData.phase) * 0.2;
       });
 
-      // Magic Particles drift
       const mp = magicParticles.geometry.attributes.position.array;
       for (let i = 0; i < magicCount; i++) {
         mp[i * 3 + 1] += dt * 0.35;
@@ -1332,7 +1245,6 @@ export default function App() {
       }
       magicParticles.geometry.attributes.position.needsUpdate = true;
 
-      // Confetti Physics
       for (let i = confettiPieces.length - 1; i >= 0; i--) {
         const p = confettiPieces[i];
         p.position.x += p.userData.vx;
@@ -1348,7 +1260,6 @@ export default function App() {
         }
       }
 
-      // Krrish User Movement (WASD / Arrow / Joystick)
       const krrish = characters.Krrish;
       let moveX = joyRef.current.x;
       let moveZ = joyRef.current.y;
@@ -1362,7 +1273,6 @@ export default function App() {
         const len = Math.hypot(moveX, moveZ);
         const nx = krrish.position.x + (moveX / len) * speed;
         const nz = krrish.position.z + (moveZ / len) * speed;
-        // Room boundary clamp + table collision
         const clampedX = Math.max(-6.4, Math.min(6.4, nx));
         const clampedZ = Math.max(-6.4, Math.min(6.4, nz));
         const distTable = Math.hypot(clampedX - tableGroup.position.x, clampedZ - tableGroup.position.z);
@@ -1373,7 +1283,6 @@ export default function App() {
         krrish.rotation.y = Math.atan2(moveX, moveZ);
       }
 
-      // Character Animations
       Object.entries(characters).forEach(([name, c], idx) => {
         const rig = c.userData.rig;
         const isDancing = st.stage === 'party' && st.discoOn;
@@ -1381,7 +1290,6 @@ export default function App() {
         rig.leftEye.eye.scale.y = blink;
         rig.rightEye.eye.scale.y = blink;
 
-        // Dumbbells for Krrish
         if (rig.dumbbells.length) {
           rig.dumbbells.forEach(d => { d.visible = st.gymKing; });
         }
@@ -1410,7 +1318,6 @@ export default function App() {
           rig.rightArm.pivot.rotation.z = 2.1 + Math.sin(t * 6 + idx) * 0.35;
           c.position.y = Math.abs(Math.sin(t * 2 + idx)) * 0.05;
         } else {
-          // Natural idle sway
           c.position.y = Math.sin(t * 1.8 + idx) * 0.03;
           rig.leftArm.pivot.rotation.z = -0.18 + Math.sin(t * 1.4 + idx) * 0.06;
           rig.rightArm.pivot.rotation.z = 0.18 - Math.sin(t * 1.4 + idx) * 0.06;
@@ -1420,9 +1327,7 @@ export default function App() {
         }
       });
 
-      // Camera Modes
       if (st.cameraIdx === 1) {
-        // First-Person from Krrish
         camera.position.set(krrish.position.x, krrish.position.y + 3.05, krrish.position.z + 0.35);
         camera.lookAt(
           krrish.position.x - Math.sin(camYaw) * 5,
@@ -1430,12 +1335,10 @@ export default function App() {
           krrish.position.z - Math.cos(camYaw) * 5
         );
       } else if (st.cameraIdx === 2 || st.stage === 'intro' || st.stage === 'finale') {
-        // Cinematic Orbit
         const orbitAngle = t * 0.28 + camYaw;
-        camera.position.set(Math.sin(orbitAngle) * camDist, 4.6 + Math.sin(t * 0.4) * 0.5, Math.cos(orbitAngle) * camDist);
+        camera.position.set(Math.sin(orbitAngle) * camDist, 4.4 + Math.sin(t * 0.4) * 0.4, Math.cos(orbitAngle) * camDist);
         camera.lookAt(0, 2.5, 0);
       } else {
-        // Third-Person Interactive Orbit
         camera.position.set(
           Math.sin(camYaw) * Math.cos(camPitch) * camDist,
           Math.max(1.5, Math.sin(camPitch) * camDist + 1.8),
@@ -1443,6 +1346,11 @@ export default function App() {
         );
         camera.lookAt(0, 2.4, 0);
       }
+
+      // Keep camera strictly inside the 15x15x10 ft room
+      camera.position.x = Math.max(-6.8, Math.min(6.8, camera.position.x));
+      camera.position.z = Math.max(-6.8, Math.min(6.8, camera.position.z));
+      camera.position.y = Math.max(1.2, Math.min(9.0, camera.position.y));
 
       renderer.render(scene, camera);
     };
@@ -1463,13 +1371,12 @@ export default function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('touchmove', onTouchMove);
+      renderer.domElement.removeEventListener('touchend', onTouchEnd);
       renderer.dispose();
     };
   }, [threeReady]);
 
-  // -------------------------------------------------------------------------
-  // INTERACTION HANDLERS
-  // -------------------------------------------------------------------------
   const startExperience = () => {
     audioRef.current.init();
     audioRef.current.playSFX('door');
@@ -1625,17 +1532,14 @@ export default function App() {
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-[#070514] text-white font-sans select-none">
-      {/* 3D CANVAS MOUNT */}
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 
-      {/* LOADING ERROR FALLBACK */}
       {loadError && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/90 p-6 text-center">
           <p className="text-amber-300 text-lg">{loadError}</p>
         </div>
       )}
 
-      {/* MAGICAL OPENING SCREEN */}
       {stage === 'intro' && (
         <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gradient-to-b from-[#060411]/95 via-[#0d0720]/90 to-[#060411]/95 backdrop-blur-sm p-6 text-center">
           <div className="space-y-4 max-w-2xl">
@@ -1668,14 +1572,12 @@ export default function App() {
         </div>
       )}
 
-      {/* TOP BANNER NOTIFICATION */}
       {banner && stage !== 'intro' && (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 px-6 py-2.5 rounded-full bg-black/70 border border-amber-400/60 backdrop-blur-md shadow-[0_0_25px_rgba(251,191,36,0.35)] text-center max-w-[90vw]">
           <span className="text-amber-300 font-bold text-xs sm:text-sm tracking-wide">{banner}</span>
         </div>
       )}
 
-      {/* COUNTDOWN OVERLAY */}
       {countdown > 0 && (
         <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
           <div className="text-9xl font-black text-amber-300 drop-shadow-[0_0_40px_rgba(251,191,36,0.9)] animate-pulse">
@@ -1684,7 +1586,6 @@ export default function App() {
         </div>
       )}
 
-      {/* PERSONALIZED WISH SPEECH BUBBLE */}
       {activeWish && (
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-md p-4 rounded-2xl bg-slate-950/90 border border-amber-400/50 backdrop-blur-xl shadow-2xl">
           <div className="flex items-start justify-between gap-3">
@@ -1701,7 +1602,6 @@ export default function App() {
         </div>
       )}
 
-      {/* GIFT OPENED MODAL */}
       {giftModal && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-sm p-6 rounded-3xl bg-slate-950/95 border border-amber-400/60 shadow-[0_0_50px_rgba(251,191,36,0.3)] text-center">
@@ -1718,7 +1618,6 @@ export default function App() {
         </div>
       )}
 
-      {/* GROUP PHOTO FRAME MODAL */}
       {photoData && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
           <div className="w-full max-w-xl p-4 rounded-3xl bg-gradient-to-b from-amber-500/20 to-slate-950 border-2 border-amber-400 shadow-[0_0_60px_rgba(251,191,36,0.4)] text-center">
@@ -1745,7 +1644,6 @@ export default function App() {
         </div>
       )}
 
-      {/* EMOTIONAL GRAND FINALE OVERLAY */}
       {stage === 'finale' && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-gradient-to-t from-black/85 via-black/45 to-black/75 p-6 text-center pointer-events-auto">
           <div className="max-w-2xl space-y-2.5">
@@ -1783,7 +1681,6 @@ export default function App() {
         </div>
       )}
 
-      {/* FLOATING GLASSMORPHISM CONTROL PANEL */}
       {stage !== 'intro' && (
         <div className="absolute right-3 top-3 z-30 w-64 max-w-[82vw] rounded-2xl bg-slate-950/75 border border-amber-400/30 backdrop-blur-xl shadow-2xl overflow-hidden">
           <button
@@ -1796,7 +1693,6 @@ export default function App() {
 
           {panelOpen && (
             <div className="p-3 space-y-2.5 max-h-[75vh] overflow-y-auto text-[11px]">
-              {/* Primary Stages */}
               <div className="grid grid-cols-2 gap-1.5">
                 <button onClick={startCakeCeremony} className="p-2 rounded-xl bg-amber-500/20 border border-amber-400/40 hover:bg-amber-500/35 flex items-center gap-1.5 font-semibold">
                   <Cake className="w-3.5 h-3.5 text-amber-300" /> Cake Time
@@ -1812,7 +1708,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Friends Wishes */}
               <div className="pt-1 border-t border-white/10">
                 <p className="text-[10px] text-white/50 uppercase mb-1.5 flex items-center gap-1">
                   <MessageCircle className="w-3 h-3" /> Wishes & Gifts
@@ -1830,7 +1725,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Special Surprises & FX */}
               <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/10">
                 <button onClick={triggerGymKing} className="p-2 rounded-xl bg-yellow-500/20 border border-yellow-400/40 hover:bg-yellow-500/30 flex items-center gap-1.5 font-bold text-yellow-200">
                   <Dumbbell className="w-3.5 h-3.5" /> Gym King
@@ -1864,7 +1758,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Photo, Finale & Utility */}
               <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-white/10">
                 <button onClick={takeGroupPhoto} className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 hover:bg-emerald-500/35 flex items-center gap-1.5 font-semibold">
                   <Camera className="w-3.5 h-3.5 text-emerald-300" /> Group Photo
@@ -1880,7 +1773,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Volume */}
               <div className="flex items-center gap-2 pt-1.5 border-t border-white/10">
                 <button
                   onClick={() => {
@@ -1911,7 +1803,6 @@ export default function App() {
         </div>
       )}
 
-      {/* BOTTOM LEFT HINT */}
       {stage !== 'intro' && (
         <div className="absolute left-3 bottom-3 z-20 px-3 py-1.5 rounded-full bg-black/55 border border-white/15 backdrop-blur-md text-[11px] text-white/75 hidden sm:block">
           WASD / Arrows: Move Krrish • Drag: Orbit • Scroll: Zoom • Click friends, gifts or balloons!
