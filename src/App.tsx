@@ -30,6 +30,18 @@ const WISHES = {
     color: '#f472b6',
     text: 'Happy Birthday, Krrish! Today there is no diet, no calorie counting, only cake, dancing and unlimited fun!',
     giftMsg: 'Inside Butkuu’s Gift: VIP Unlimited Cake Pass & a box of mischievous party surprises!'
+  },
+  Hollow: {
+    name: 'Hollow',
+    color: '#34d399',
+    text: 'Happy Birthday, Krrish! Stay unstoppable, keep chasing big dreams, and let the good vibes roll all year!',
+    giftMsg: 'Inside Hollow’s Gift: Pro Wireless Gym Earbuds & an Exclusive Golden Trophy Pass!'
+  },
+  Bachiiii: {
+    name: 'Bachiiii',
+    color: '#fb923c',
+    text: 'Happy Birthday, Krrish! Wishing you endless laughter, sparkles, crazy memories and the happiest year ahead!',
+    giftMsg: 'Inside Bachiiii’s Gift: A Magical Memory Scrapbook & a Box of Surprise Party Treats!'
   }
 };
 
@@ -54,7 +66,7 @@ const FINALE_LINES = [
   'May your muscles grow, your dreams come true, your happiness multiply, and your smile never fade.',
   'Stay strong. Stay happy. Stay legendary.',
   'With lots of love, laughter and madness...',
-  'CHOCO • JUJU • KALLOO • BUTKUU'
+  'CHOCO • JUJU • KALLOO • BUTKUU • HOLLOW • BACHIIII'
 ];
 
 class BirthdayAudioEngine {
@@ -532,6 +544,22 @@ function createCharacter(THREE, config) {
     str.position.y = -0.68;
     b.add(str);
     rightArm.elbow.add(b);
+  } else if (prop === 'mic') {
+    const micHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.025, 0.28, 10), new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.7, roughness: 0.3 }));
+    micHandle.position.set(0, -0.48, 0.14);
+    micHandle.rotation.x = Math.PI / 3;
+    const micHead = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), accentMat);
+    micHead.position.y = 0.16;
+    micHandle.add(micHead);
+    rightArm.elbow.add(micHandle);
+  } else if (prop === 'starwand') {
+    const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8), new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.85, roughness: 0.2 }));
+    wand.position.set(0, -0.42, 0.18);
+    wand.rotation.x = Math.PI / 4;
+    const starTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfb923c, emissiveIntensity: 0.65, metalness: 0.7, roughness: 0.15 }));
+    starTip.position.y = 0.28;
+    wand.add(starTip);
+    rightArm.elbow.add(wand);
   }
 
   const dumbbells = [];
@@ -991,6 +1019,8 @@ export default function App() {
     const giftConfigs = [
       { key: 'Choco', x: -5.4, z: -4.2, color: 0x92400e },
       { key: 'Juju', x: -3.4, z: -5.2, color: 0x9333ea },
+      { key: 'Hollow', x: -1.5, z: -5.8, color: 0x047857 },
+      { key: 'Bachiiii', x: 1.5, z: -5.8, color: 0xc2410c },
       { key: 'Kalloo', x: 3.4, z: -5.2, color: 0x2563eb },
       { key: 'Butkuu', x: 5.4, z: -4.2, color: 0xdb2777 }
     ];
@@ -1020,7 +1050,9 @@ export default function App() {
       { name: 'Choco', isMale: true, outfitMain: 0x5c3317, outfitAccent: 0xfbbf24, shoeColor: 0x1f2937, labelColor: '#f59e0b', prop: 'gift', pos: [-3.2, 0, 1.4] },
       { name: 'Juju', isMale: false, outfitMain: 0x9333ea, outfitAccent: 0xe5e7eb, shoeColor: 0xd8b4fe, labelColor: '#c084fc', prop: 'popper', pos: [-2.4, 0, -2.1] },
       { name: 'Kalloo', isMale: false, outfitMain: 0x1d4ed8, outfitAccent: 0xcbd5e1, shoeColor: 0x93c5fd, labelColor: '#60a5fa', prop: 'bouquet', pos: [2.4, 0, -2.1] },
-      { name: 'Butkuu', isMale: false, outfitMain: 0xec4899, outfitAccent: 0xfbbf24, shoeColor: 0xfbcfe8, labelColor: '#f472b6', prop: 'balloon', pos: [3.2, 0, 1.4] }
+      { name: 'Butkuu', isMale: false, outfitMain: 0xec4899, outfitAccent: 0xfbbf24, shoeColor: 0xfbcfe8, labelColor: '#f472b6', prop: 'balloon', pos: [3.2, 0, 1.4] },
+      { name: 'Hollow', isMale: true, outfitMain: 0x065f46, outfitAccent: 0x34d399, shoeColor: 0xe2e8f0, labelColor: '#34d399', prop: 'mic', pos: [-4.3, 0, -0.5] },
+      { name: 'Bachiiii', isMale: false, outfitMain: 0xea580c, outfitAccent: 0xfde047, shoeColor: 0xfed7aa, labelColor: '#fb923c', prop: 'starwand', pos: [4.3, 0, -0.5] }
     ];
     charDefs.forEach(cd => {
       const c = createCharacter(THREE, cd);
@@ -1415,8 +1447,8 @@ export default function App() {
     setGiftModal({ name: key, message: w.giftMsg, color: w.color });
     setOpenedGifts(prev => {
       const next = { ...prev, [key]: true };
-      if (Object.keys(next).length === 4) {
-        showBanner('ALL 4 GIFTS OPENED! GRAND SURPRISE UNLOCKED! ✨', 5000);
+      if (Object.keys(next).length === Object.keys(WISHES).length) {
+        showBanner('ALL 6 GIFTS OPENED! GRAND SURPRISE UNLOCKED! ✨', 5000);
       }
       return next;
     });
@@ -1442,7 +1474,7 @@ export default function App() {
     audioRef.current.playSFX('gift');
     setCakeCut(true);
     if (sceneRef.current.launchConfetti) sceneRef.current.launchConfetti();
-    showBanner('Cake cut! Sharing slices with Choco, Juju, Kalloo & Butkuu! 🍰', 4500);
+    showBanner('Cake cut! Sharing slices with Choco, Juju, Kalloo, Butkuu, Hollow & Bachiiii! 🍰', 4500);
   };
 
   const startDanceParty = () => {
@@ -1655,7 +1687,7 @@ export default function App() {
                 } ${
                   line === 'HAPPY BIRTHDAY KRRISH'
                     ? 'text-3xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_0_25px_rgba(251,191,36,0.8)] pt-2'
-                    : line === 'CHOCO • JUJU • KALLOO • BUTKUU'
+                    : line === 'CHOCO • JUJU • KALLOO • BUTKUU • HOLLOW • BACHIIII'
                     ? 'text-sm sm:text-base font-bold tracking-[0.25em] text-purple-300 pt-2'
                     : 'text-sm sm:text-lg text-white/90'
                 }`}
